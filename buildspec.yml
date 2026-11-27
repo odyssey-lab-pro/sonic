@@ -5,11 +5,11 @@ phases:
     commands:
       - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
       - IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c1-7)
-      - IMAGE_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$IMAGE_REPO:$IMAGE_TAG
+      - IMAGE_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$IMG_REPO:$IMAGE_TAG
   build:
     commands:
       - |
-        if aws ecr describe-images --repository-name $IMAGE_REPO --image-ids imageTag=$IMAGE_TAG --region $AWS_REGION > /dev/null 2>&1; then
+        if aws ecr describe-images --repository-name $IMG_REPO --image-ids imageTag=$IMAGE_TAG --region $AWS_REGION > /dev/null 2>&1; then
           echo "Image $IMAGE_TAG already exists in ECR, skipping build and push"
         else
           docker build --platform linux/amd64 -t $IMAGE_URI . && docker push $IMAGE_URI
