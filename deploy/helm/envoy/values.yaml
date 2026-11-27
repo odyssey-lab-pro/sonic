@@ -1,0 +1,54 @@
+replicaCount: 1
+
+image:
+  repository: envoyproxy/envoy
+  tag: v1.40.2
+  pullPolicy: IfNotPresent
+
+port: 8080
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    # ---------------------------------------------------------------
+    # HTTPS (later): replace the listen-ports line above with
+    #   alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    # and add these two annotations (ACM certificate in us-east-1):
+    #   alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:<account-id>:certificate/<id>
+    #   alb.ingress.kubernetes.io/ssl-redirect: "443"
+    # ---------------------------------------------------------------
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+routes:
+  - name: dev
+    service: sonic-dev
+    namespace: dev
+    port: 80
+  - name: staging
+    service: sonic-staging
+    namespace: staging
+    port: 80
+  - name: preview
+    service: sonic-preview
+    namespace: preview
+    port: 80
+  - name: prod
+    service: sonic-prod
+    namespace: prod
+    port: 80

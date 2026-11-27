@@ -1,0 +1,6 @@
+apiVersion: v2
+name: envoy
+description: Envoy edge proxy routing to the Sonic environments
+type: application
+version: 0.1.0
+appVersion: "1.40.2"
