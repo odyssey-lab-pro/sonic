@@ -1,0 +1,3 @@
+env:
+  DB_NAME: sonic_preview
+  ENV_NAME: preview

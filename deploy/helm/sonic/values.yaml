@@ -1,0 +1,32 @@
+replicaCount: 1
+
+image:
+  repository: 228448527899.dkr.ecr.us-east-1.amazonaws.com/learning/sonic
+  tag: ""
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+port: 3000
+
+env:
+  AWS_REGION: us-east-1
+  DB_HOST: database-1.co12mso0u0z2.us-east-1.rds.amazonaws.com
+  DB_SECRET_ARN: arn:aws:secretsmanager:us-east-1:228448527899:secret:rds!db-0810c085-a757-4f81-86d3-46e6a1533276-lM0wif
+  DB_NAME: ""
+  ENV_NAME: ""
+  LOG_LEVEL: info
+
+probes:
+  path: /home
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
