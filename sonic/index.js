@@ -28,8 +28,9 @@ fastify.get('/db', async () => {
 });
 
 const port = process.env.PORT || 3000;
+const host = process.env.HOST || '0.0.0.0';
 
-fastify.listen({ port }).catch((err) => {
+fastify.listen({ port, host }).catch((err) => {
   fastify.log.error(err);
   process.exit(1);
 });
