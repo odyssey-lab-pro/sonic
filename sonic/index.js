@@ -6,9 +6,13 @@ let pool;
 
 async function getPool() {
   if (pool) return pool;
-  const { SecretString } = await new SecretsManagerClient({}).send(
-    new GetSecretValueCommand({ SecretId: process.env.DB_SECRET_ARN })
+  const client = new SecretsManagerClient({});
+  fastify.log.info(
+    { secretId: process.env.DB_SECRET_ARN, region: await client.config.region(), dbHost: process.env.DB_HOST },
+    'fetching DB secret'
   );
+  const { SecretString } = await client.send(new GetSecretValueCommand({ SecretId: process.env.DB_SECRET_ARN }));
+  fastify.log.info('DB secret fetched');
   const { username, password } = JSON.parse(SecretString);
   pool = mysql.createPool({
     host: process.env.DB_HOST,
@@ -16,6 +20,7 @@ async function getPool() {
     password,
     database: process.env.DB_NAME,
   });
+  fastify.log.info({ dbHost: process.env.DB_HOST, dbUser: username }, 'DB pool created');
   return pool;
 }
 
