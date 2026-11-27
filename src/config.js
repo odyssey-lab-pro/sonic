@@ -5,6 +5,7 @@ module.exports = {
   host: process.env.HOST || '0.0.0.0',
   log: {
     level: process.env.LOG_LEVEL || 'info',
+    toFile: process.env.LOG_TO_FILE === 'true',
     file: process.env.LOG_FILE || path.join(__dirname, '..', 'sonic'),
     maxSize: process.env.LOG_MAX_SIZE || '10m',
     maxFiles: Number(process.env.LOG_MAX_FILES || 1),
