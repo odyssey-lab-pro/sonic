@@ -3,6 +3,12 @@ const path = require('path');
 module.exports = {
   port: process.env.PORT || 3000,
   host: process.env.HOST || '0.0.0.0',
+  trustProxy: process.env.TRUST_PROXY || 'loopback',
+  rateLimit: {
+    max: Number(process.env.RATE_LIMIT_MAX || 100),
+    window: process.env.RATE_LIMIT_WINDOW || '1 minute',
+    strictMax: Number(process.env.RATE_LIMIT_STRICT_MAX || 10),
+  },
   log: {
     level: process.env.LOG_LEVEL || 'info',
     toFile: process.env.LOG_TO_FILE === 'true',
