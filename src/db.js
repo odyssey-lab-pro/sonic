@@ -1,6 +1,7 @@
 const mysql = require('mysql2/promise');
 const { SecretsManagerClient, GetSecretValueCommand } = require('@aws-sdk/client-secrets-manager');
 const config = require('./config');
+const { dbQueryFailures, dbQueryDuration } = require('./metrics');
 
 function createDb(log) {
   let pool;
@@ -28,9 +29,16 @@ function createDb(log) {
   async function runQuery(sql) {
     const db = await getPool();
     const start = Date.now();
-    const [rows] = await db.query(sql);
-    log.info({ database: config.db.name, sql, ms: Date.now() - start }, 'db query');
-    return rows;
+    try {
+      const [rows] = await db.query(sql);
+      log.info({ database: config.db.name, sql, ms: Date.now() - start }, 'db query');
+      return rows;
+    } catch (err) {
+      dbQueryFailures.inc();
+      throw err;
+    } finally {
+      dbQueryDuration.observe((Date.now() - start) / 1000);
+    }
   }
 
   return { runQuery };
