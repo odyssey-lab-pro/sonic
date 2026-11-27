@@ -1,4 +1,18 @@
-const fastify = require('fastify')({ logger: true });
+const path = require('path');
+const fastify = require('fastify')({
+  logger: {
+    level: process.env.LOG_LEVEL || 'info',
+    transport: {
+      target: 'pino-roll',
+      options: {
+        file: process.env.LOG_FILE || path.join(__dirname, 'sonic'),
+        extension: '.log',
+        size: process.env.LOG_MAX_SIZE || '10m',
+        limit: { count: Number(process.env.LOG_MAX_FILES || 1) },
+      },
+    },
+  },
+});
 const mysql = require('mysql2/promise');
 const { SecretsManagerClient, GetSecretValueCommand } = require('@aws-sdk/client-secrets-manager');
 
