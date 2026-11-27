@@ -12,6 +12,10 @@ serviceAccount:
 
 port: 3000
 
+service:
+  type: ClusterIP
+  port: 3000
+
 env:
   AWS_REGION: us-east-1
   DB_HOST: database-1.co12mso0u0z2.us-east-1.rds.amazonaws.com
