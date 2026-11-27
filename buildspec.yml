@@ -17,7 +17,11 @@ phases:
   post_build:
     commands:
       - printf '[{"name":"sonic","imageUri":"%s"}]' "$IMAGE_URI" > imagedefinitions.json
+      - |
+        printf 'image:\n  repository: %s\n  tag: %s\n' "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$IMG_REPO" "$IMAGE_TAG" > deploy/helm/sonic/values-image.yaml
 
 artifacts:
   files:
     - imagedefinitions.json
+    - deploy/helm/sonic/values-image.yaml
+    - deploy/helm/**/*
