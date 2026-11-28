@@ -25,6 +25,9 @@ env:
   LOG_LEVEL: info
   LOGGER_SERVICE_URL: ""
   REDIS_URL: ""
+  UPLOAD_BUCKET: ""
+
+uploadKeySecret: ""
 
 probes:
   path: /home

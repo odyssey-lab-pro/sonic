@@ -18,6 +18,13 @@ module.exports = {
   },
   loggerServiceUrl: process.env.LOGGER_SERVICE_URL,
   redisUrl: process.env.REDIS_URL,
+  upload: {
+    bucket: process.env.UPLOAD_BUCKET,
+    apiKey: process.env.UPLOAD_API_KEY,
+    maxBytes: 500 * 1024,
+    expiresIn: 300,
+    contentType: 'application/json',
+  },
   db: {
     host: process.env.DB_HOST,
     name: process.env.DB_NAME,

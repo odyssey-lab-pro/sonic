@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload</title>
+</head>
+<body>
+  <h1>Upload a JSON file (max 500 KB)</h1>
+  <p><label>API key <input id="key" type="password" autocomplete="off"></label></p>
+  <p><input id="file" type="file" accept=".json,application/json"></p>
+  <p><button id="go">Upload</button></p>
+  <pre id="out"></pre>
+  <script>
+    const out = document.getElementById('out');
+    document.getElementById('go').onclick = async () => {
+      const file = document.getElementById('file').files[0];
+      if (!file) { out.textContent = 'Choose a file first'; return; }
+      if (file.size > 500 * 1024) { out.textContent = 'File is larger than 500 KB'; return; }
+      try {
+        out.textContent = 'Requesting upload URL...';
+        const res = await fetch('uploads/presign', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-api-key': document.getElementById('key').value },
+          body: JSON.stringify({ filename: file.name }),
+        });
+        if (!res.ok) throw new Error('Presign failed: ' + res.status + ' ' + await res.text());
+        const { url, fields, key } = await res.json();
+        const form = new FormData();
+        Object.entries(fields).forEach(([name, value]) => form.append(name, value));
+        form.append('file', file);
+        out.textContent = 'Uploading...';
+        const put = await fetch(url, { method: 'POST', body: form });
+        if (!put.ok) throw new Error('Upload failed: ' + put.status + ' ' + await put.text());
+        out.textContent = 'Uploaded as ' + key;
+      } catch (err) {
+        out.textContent = err.message;
+      }
+    };
+  </script>
+</body>
+</html>

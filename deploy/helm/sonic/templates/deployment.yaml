@@ -30,6 +30,14 @@ spec:
             - name: {{ $name }}
               value: {{ $value | quote }}
             {{- end }}
+            {{- if .Values.uploadKeySecret }}
+            - name: UPLOAD_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.uploadKeySecret }}
+                  key: api-key
+                  optional: true
+            {{- end }}
           livenessProbe:
             httpGet:
               path: {{ .Values.probes.path }}

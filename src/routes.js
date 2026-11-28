@@ -1,5 +1,6 @@
 const config = require('./config');
 const cache = require('./cache');
+const registerUploads = require('./uploads');
 
 const strictLimit = {
   config: { rateLimit: { max: config.rateLimit.strictMax, timeWindow: config.rateLimit.window } },
@@ -20,4 +21,5 @@ module.exports = function registerRoutes(app, db) {
     cache.set('cache-demo', value, 30);
     return { cache: 'miss', enabled: cache.enabled, value };
   });
+  registerUploads(app, strictLimit);
 };

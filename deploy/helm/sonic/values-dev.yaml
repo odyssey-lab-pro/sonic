@@ -3,3 +3,6 @@ env:
   ENV_NAME: dev
   LOGGER_SERVICE_URL: http://logger.dev.svc.cluster.local:3100/log
   REDIS_URL: redis://redis.dev.svc.cluster.local:6379
+  UPLOAD_BUCKET: sonic-uploads-228448527899
+
+uploadKeySecret: sonic-upload-key
