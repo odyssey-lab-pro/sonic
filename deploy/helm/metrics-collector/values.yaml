@@ -1,0 +1,32 @@
+image:
+  repository: quay.io/prometheus/prometheus
+  tag: v3.16.0
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  name: metrics-collector
+
+remoteWriteUrl: https://aps-workspaces.us-east-1.amazonaws.com/workspaces/ws-d352a558-f081-4e2e-8bae-75335512a554/api/v1/remote_write
+region: us-east-1
+
+scrapeInterval: 30s
+envLabel: env
+namespaces:
+  - dev
+  - staging
+  - preview
+  - prod
+
+app:
+  labelValue: sonic
+  metricsPort: 3000
+
+port: 9090
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
