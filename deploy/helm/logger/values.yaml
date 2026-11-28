@@ -1,0 +1,19 @@
+replicaCount: 1
+
+image:
+  repository: 228448527899.dkr.ecr.us-east-1.amazonaws.com/learning/logger
+  tag: ""
+  pullPolicy: IfNotPresent
+
+port: 3100
+
+service:
+  name: logger
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi

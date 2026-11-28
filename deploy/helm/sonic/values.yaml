@@ -23,6 +23,7 @@ env:
   DB_NAME: ""
   ENV_NAME: ""
   LOG_LEVEL: info
+  LOGGER_SERVICE_URL: ""
 
 probes:
   path: /home
