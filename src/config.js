@@ -16,6 +16,7 @@ module.exports = {
     maxSize: process.env.LOG_MAX_SIZE || '10m',
     maxFiles: Number(process.env.LOG_MAX_FILES || 1),
   },
+  loggerServiceUrl: process.env.LOGGER_SERVICE_URL,
   db: {
     host: process.env.DB_HOST,
     name: process.env.DB_NAME,
