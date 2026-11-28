@@ -1,0 +1,21 @@
+replicaCount: 1
+
+image:
+  repository: redis
+  tag: 7-alpine
+  pullPolicy: IfNotPresent
+
+port: 6379
+
+service:
+  name: redis
+
+maxmemory: 32mb
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi

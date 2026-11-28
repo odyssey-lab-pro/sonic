@@ -17,6 +17,7 @@ module.exports = {
     maxFiles: Number(process.env.LOG_MAX_FILES || 1),
   },
   loggerServiceUrl: process.env.LOGGER_SERVICE_URL,
+  redisUrl: process.env.REDIS_URL,
   db: {
     host: process.env.DB_HOST,
     name: process.env.DB_NAME,

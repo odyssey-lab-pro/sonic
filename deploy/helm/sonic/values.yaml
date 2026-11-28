@@ -24,6 +24,7 @@ env:
   ENV_NAME: ""
   LOG_LEVEL: info
   LOGGER_SERVICE_URL: ""
+  REDIS_URL: ""
 
 probes:
   path: /home
