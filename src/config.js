@@ -18,6 +18,11 @@ module.exports = {
   },
   loggerServiceUrl: process.env.LOGGER_SERVICE_URL,
   redisUrl: process.env.REDIS_URL,
+  pyroscope: {
+    serverAddress: process.env.PYROSCOPE_SERVER_ADDRESS,
+    cpuEnabled: process.env.PYROSCOPE_CPU_ENABLED === 'true',
+    envName: process.env.ENV_NAME,
+  },
   upload: {
     bucket: process.env.UPLOAD_BUCKET,
     apiKey: process.env.UPLOAD_API_KEY,

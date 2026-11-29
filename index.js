@@ -5,8 +5,10 @@ const loggerOptions = require('./src/logger');
 const { createDb } = require('./src/db');
 const { registerMetrics } = require('./src/metrics');
 const registerRoutes = require('./src/routes');
+const startProfiling = require('./src/profiling');
 
 const app = fastify({ logger: loggerOptions, trustProxy: config.trustProxy });
+startProfiling(app.log);
 
 async function start() {
   await app.register(rateLimit, {

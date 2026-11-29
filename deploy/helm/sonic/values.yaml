@@ -26,6 +26,7 @@ env:
   LOGGER_SERVICE_URL: ""
   REDIS_URL: ""
   UPLOAD_BUCKET: ""
+  PYROSCOPE_SERVER_ADDRESS: ""
 
 uploadKeySecret: ""
 
