@@ -1,0 +1,70 @@
+version: 0.2
+
+env:
+  shell: bash
+
+phases:
+  build:
+    commands:
+      - |
+        set -euo pipefail
+        MODE="${MODE:-destroy}"
+        echo "mode=${MODE}"
+
+        if [ "${MODE}" = "fail" ]; then
+          echo "simulated failure" >&2
+          exit 1
+        fi
+
+        if [ "$(aws sts get-caller-identity --query Account --output text)" != "${ACCOUNT_ID}" ]; then
+          echo "unexpected AWS account, stopping" >&2
+          exit 1
+        fi
+
+        if [ "${MODE}" = "destroy" ]; then
+          if aws s3api head-object --bucket "${STATE_BUCKET}" --key sonic/skip-until >/dev/null 2>/tmp/head.err; then
+            RESUME="$(aws s3 cp "s3://${STATE_BUCKET}/sonic/skip-until" - | tr -d '[:space:]')"
+            TODAY="$(TZ=America/Chicago date +%F)"
+            if [[ "${TODAY}" < "${RESUME}" ]]; then
+              echo "skipping tonight: resume date ${RESUME}, today ${TODAY}"
+              exit 0
+            fi
+          elif grep -q "Not Found" /tmp/head.err; then
+            echo "no skip marker"
+          else
+            cat /tmp/head.err >&2
+            echo "cannot read the skip marker, stopping" >&2
+            exit 1
+          fi
+        fi
+
+        cd /tmp
+        curl -sSfLO "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip"
+        curl -sSfLO "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_SHA256SUMS"
+        grep "linux_amd64.zip" "terraform_${TF_VERSION}_SHA256SUMS" | sha256sum -c -
+        unzip -q -o "terraform_${TF_VERSION}_linux_amd64.zip" -d /usr/local/bin
+        terraform version
+
+        mkdir -p ~/.aws
+        printf '[profile sonic]\ncredential_source = EcsContainer\nregion = us-east-1\n' > ~/.aws/config
+
+        cd "${CODEBUILD_SRC_DIR}/terraform"
+        terraform init -input=false
+
+        if [ -z "$(terraform state list)" ]; then
+          echo "state is empty, nothing to destroy"
+          exit 0
+        fi
+
+        if [ "${MODE}" = "plan" ]; then
+          terraform plan -destroy -input=false
+          exit 0
+        fi
+
+        if terraform state list | grep -qx aws_db_instance.main; then
+          SUFFIX="$(date -u +%Y%m%d-%H%M%S)"
+          echo "final snapshot suffix: ${SUFFIX}"
+          terraform apply -input=false -auto-approve -target=aws_db_instance.main -var "final_snapshot_suffix=${SUFFIX}"
+        fi
+
+        terraform destroy -input=false -auto-approve
