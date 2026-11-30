@@ -19,6 +19,7 @@ data:
                   typed_config:
                     "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
                     stat_prefix: ingress
+                    normalize_path: false
                     http_filters:
                       - name: envoy.filters.http.router
                         typed_config:
@@ -52,10 +53,8 @@ data:
                             {{- end }}
                             - match:
                                 prefix: /
-                              direct_response:
-                                status: 404
-                                body:
-                                  inline_string: Not Found
+                              route:
+                                cluster: {{ .Values.defaultRoute }}
       clusters:
         {{- range .Values.routes }}
         - name: {{ .name }}

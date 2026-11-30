@@ -1,8 +1,15 @@
 {{- if .Values.ingress.enabled }}
+{{- $fullname := include "envoy.fullname" . }}
+{{- $restricted := list }}
+{{- range .Values.routes }}
+{{- if ne .name $.Values.defaultRoute }}
+{{- $restricted = append $restricted .name }}
+{{- end }}
+{{- end }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{ include "envoy.fullname" . }}
+  name: {{ $fullname }}
   labels:
     {{- include "envoy.labels" . | nindent 4 }}
   annotations:
@@ -16,16 +23,39 @@ metadata:
     {{- else }}
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
     {{- end }}
+    alb.ingress.kubernetes.io/actions.deny-others: {{ dict "type" "fixed-response" "fixedResponseConfig" (dict "contentType" "text/plain" "statusCode" "403" "messageBody" "Forbidden") | toJson | quote }}
+    {{- if .Values.ingress.allowedCidr }}
+    alb.ingress.kubernetes.io/actions.allow-admin: {{ dict "type" "forward" "forwardConfig" (dict "targetGroups" (list (dict "serviceName" $fullname "servicePort" (toString .Values.service.port)))) | toJson | quote }}
+    alb.ingress.kubernetes.io/conditions.allow-admin: {{ list (dict "field" "source-ip" "sourceIPConfig" (dict "values" (list .Values.ingress.allowedCidr))) | toJson | quote }}
+    {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   rules:
     - http:
         paths:
+          {{- range $restricted }}
+          {{- if $.Values.ingress.allowedCidr }}
+          - path: /{{ . }}
+            pathType: Prefix
+            backend:
+              service:
+                name: allow-admin
+                port:
+                  name: use-annotation
+          {{- end }}
+          - path: /{{ . }}
+            pathType: Prefix
+            backend:
+              service:
+                name: deny-others
+                port:
+                  name: use-annotation
+          {{- end }}
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: {{ include "envoy.fullname" . }}
+                name: {{ $fullname }}
                 port:
                   name: http
 {{- end }}

@@ -63,6 +63,17 @@ variable "logger_redis_envs" {
   default     = ["dev", "staging", "preview", "prod"]
 }
 
+variable "admin_cidr" {
+  description = "Your public IP as a /32 CIDR. Only it can reach /dev, /staging and /preview. Set it in terraform.tfvars, which is gitignored."
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = can(regex("^[0-9]{1,3}(\\.[0-9]{1,3}){3}/32$", var.admin_cidr))
+    error_message = "admin_cidr must be a single IPv4 address in /32 form, for example 203.0.113.7/32."
+  }
+}
+
 variable "logger_image_tag" {
   description = "Tag of the logger image in the learning/logger ECR repository"
   type        = string
