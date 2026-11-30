@@ -11,7 +11,7 @@
 - [ ] No secrets, passwords, keys, IP addresses, email addresses or new account IDs in the diff
 - [ ] Optional features stay off when their environment variable is unset
 
-## If `terraform/` changed
+## If Terraform code changed (`*.tf`, `*.tftpl`, `.terraform.lock.hcl`)
 
 - [ ] `terraform fmt -check` and `terraform validate` pass
 - [ ] Plan summary pasted below (the maintainer runs `terraform plan`), with anything replaced or destroyed called out

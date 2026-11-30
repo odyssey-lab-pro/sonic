@@ -4,7 +4,7 @@ Sonic is a small Fastify app on EKS. Workloads are Helm charts in `deploy/helm/`
 
 ## Terraform
 
-- A pull request that changes anything under `terraform/` must include the `terraform plan` summary (`Plan: X to add, Y to change, Z to destroy`) for each stack it touches. If it is missing, ask for it.
+- A pull request that changes Terraform code under `terraform/` (`*.tf`, `*.tftpl` or `.terraform.lock.hcl` files) must include the `terraform plan` summary (`Plan: X to add, Y to change, Z to destroy`) for each stack it touches. If it is missing, ask for it. Documentation-only changes, such as `terraform/README.md`, don't need one.
 - Call out every resource the change would replace or destroy. Treat these as high risk: `aws_db_instance.main`, `aws_eks_cluster.this`, `aws_eks_node_group.this`, `aws_cloudfront_distribution.main`, `aws_route53_record.apex`, and anything in `terraform/bootstrap/`.
 - The database must keep `skip_final_snapshot = false`.
 - `import` blocks are for one-time adoption and must be removed after the apply that uses them.
