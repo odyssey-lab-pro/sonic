@@ -38,6 +38,8 @@ REDIS_URL=redis://localhost:6379 LOGGER_SERVICE_URL=http://localhost:3100/log no
 
 Call `/cache-demo` twice: the first answer is `miss`, the second is `hit`. Log lines appear in the logger's terminal.
 
+To send the logs through Kafka to a Go and a Rust service instead, see [log-stream.md](log-stream.md).
+
 ## Checking infrastructure changes
 
 These checks need no AWS credentials.

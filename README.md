@@ -81,6 +81,8 @@ Takes about a second and needs no AWS access or running services. It covers the 
 
 Not covered: `index.js` startup, the log-streaming transport, and anything that needs a real MySQL or AWS account.
 
+The local log stream's Go and Rust services have their own tests. See [docs/log-stream.md](docs/log-stream.md#tests).
+
 Enable the pre-push hook once per clone, so the tests run before every push and a failing test cancels it:
 
 ```bash

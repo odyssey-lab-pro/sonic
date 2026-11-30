@@ -9,3 +9,4 @@ npm-debug.log*
 *.tfstate.*
 *.tfvars
 target/
+services/log-gateway/log-gateway
