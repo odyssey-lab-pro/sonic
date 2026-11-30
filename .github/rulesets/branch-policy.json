@@ -1,0 +1,23 @@
+{
+  "name": "branch-policy",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/heads/main", "refs/heads/staging", "refs/heads/preview", "refs/heads/prod"],
+      "exclude": []
+    }
+  },
+  "bypass_actors": [],
+  "rules": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "required_status_checks": [
+          { "context": "branch-policy", "integration_id": 15368 }
+        ]
+      }
+    }
+  ]
+}

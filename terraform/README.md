@@ -41,37 +41,25 @@ Local files that are never committed:
 
 Looked up, never managed here: the default VPC and its subnets, the IAM roles `k8s-pod-db-access`, `metrics-collector-pod-role` and the pipeline roles, the load balancer controller IAM policy, the ACM certificate, the Route 53 zone. The pipelines are created in the console.
 
-## Rebuild runbook
+## Runbooks
 
-1. `aws sso login --profile sonic`
-2. Find the newest database snapshot (the nightly job and manual destroys leave `database-1-final-<timestamp>`):
-   ```bash
-   aws rds describe-db-snapshots --db-instance-identifier database-1 --snapshot-type manual \
-     --query 'sort_by(DBSnapshots,&SnapshotCreateTime)[-1].DBSnapshotIdentifier' --output text --profile sonic
-   ```
-3. Apply from `terraform/` (about 15 to 20 minutes):
-   ```bash
-   terraform apply -var "restore_snapshot_identifier=<snapshot-name>"
-   ```
-   The load balancer is created by Envoy's Helm release, and the CloudFront origin and DNS record look it up by tag. If the apply stops at that lookup because the load balancer is not ready yet, run `terraform apply` again.
-4. **The database secret has a new ARN after every rebuild** (RDS deletes its secret with the instance). Update both places, then rerun the pipelines:
-   - `DB_SECRET_ARN` in `deploy/helm/sonic/values.yaml`
-   - the inline policy on the IAM role `k8s-pod-db-access`
+The step-by-step versions live in [docs/runbooks/](../docs/runbooks/):
 
-   `terraform output db_secret_arn` prints the new value. The database host stays the same, because the identifier stays `database-1`.
-5. Point kubectl at the cluster: `aws eks update-kubeconfig --name sonic-k8s-tf --profile sonic --alias sonic-k8s-tf`
-6. Rerun the four pipelines so the apps are deployed.
+- [Rebuild after a destroy](../docs/runbooks/rebuild-after-destroy.md): restore from the newest snapshot, then update the new database secret ARN and recreate the upload key.
+- [Destroy safely](../docs/runbooks/destroy-safely.md)
+- [Restore the database from a snapshot](../docs/runbooks/restore-rds-from-snapshot.md)
+- [Add an environment](../docs/runbooks/add-environment.md)
+- [Rotate the upload API key](../docs/runbooks/rotate-upload-api-key.md)
+- [Reconnect the pipelines to GitHub](../docs/runbooks/reconnect-github.md)
 
-## Destroy runbook
-
-A destroy reads the final snapshot name from the state, so set a new one first:
+In short, a destroy reads the final snapshot name from the state, so set a new one first:
 
 ```bash
-terraform apply -var "final_snapshot_suffix=$(date -u +%Y%m%d-%H%M%S)"   # changes only the stored name
+terraform apply -target=aws_db_instance.main -var "final_snapshot_suffix=$(date -u +%Y%m%d-%H%M%S)"   # changes only the stored name
 terraform destroy
 ```
 
-Terraform removes Envoy first so the controller can delete the load balancer. `sonics.dev` stops resolving until the next rebuild.
+Terraform removes Envoy first, so the controller can delete the load balancer. `sonics.dev` stops resolving until the next rebuild.
 
 ## Nightly destroy (`nightly/`)
 

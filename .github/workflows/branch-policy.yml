@@ -1,0 +1,34 @@
+name: Branch policy
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  branch-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the source branch is allowed for this target
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          case "$BASE" in
+            main)    allowed='scratch/*' ;;
+            staging) allowed='main' ;;
+            preview) allowed='staging' ;;
+            prod)    allowed='preview' ;;
+            *)       echo "No branch rule for $BASE"; exit 0 ;;
+          esac
+          if [ "$HEAD_REPO" != "$REPO" ]; then
+            echo "::error::Pull requests into $BASE must come from a branch in $REPO, not from a fork."
+            exit 1
+          fi
+          case "$HEAD" in
+            $allowed) echo "OK: $HEAD -> $BASE" ;;
+            *) echo "::error::Pull requests into $BASE must come from $allowed, but this one comes from $HEAD."; exit 1 ;;
+          esac

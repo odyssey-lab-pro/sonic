@@ -13,7 +13,13 @@ variable "schedule_enabled" {
 variable "github_repo" {
   description = "Repository the job checks out"
   type        = string
-  default     = "https://github.com/ssshrihari/sonic.git"
+  default     = "https://github.com/odyssey-lab-pro/sonic.git"
+}
+
+variable "github_connection_name" {
+  description = "Name of the CodeConnections GitHub connection that can read the repository"
+  type        = string
+  default     = "odyssey-lab-pro-github"
 }
 
 variable "branch" {
