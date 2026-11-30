@@ -90,7 +90,7 @@ data "aws_iam_policy_document" "destroy" {
 
   statement {
     sid       = "Ec2Read"
-    actions   = ["ec2:Describe*"]
+    actions   = ["ec2:Describe*", "ec2:GetManagedPrefixListEntries"]
     resources = ["*"]
   }
 
@@ -173,10 +173,10 @@ data "aws_iam_policy_document" "destroy" {
     sid = "LookupsRead"
     actions = [
       "acm:DescribeCertificate",
+      "acm:GetCertificate",
       "acm:ListCertificates",
       "acm:ListTagsForCertificate",
-      "elasticloadbalancing:DescribeLoadBalancers",
-      "elasticloadbalancing:DescribeTags",
+      "elasticloadbalancing:Describe*",
     ]
     resources = ["*"]
   }

@@ -35,13 +35,14 @@ variable "az_names" {
 }
 
 variable "pipeline_role_names" {
-  description = "CodePipeline service roles (read from the pipelines) that may deploy to the cluster"
+  description = "Roles that may reach the cluster: the CodePipeline service roles that deploy, and the nightly destroy role"
   type        = list(string)
   default = [
     "AWSCodePipelineServiceRole-us-east-1-sonic-dev",
     "AWSCodePipelineServiceRole-us-east-1-sonic-staging-pipeline",
     "AWSCodePipelineServiceRole-us-east-1-sonic-preview",
     "AWSCodePipelineServiceRole-us-east-1-sonic-prod",
+    "sonic-nightly-destroy",
   ]
 }
 

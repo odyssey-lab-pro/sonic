@@ -11,7 +11,7 @@ resource "helm_release" "envoy" {
     { name = "ingress.originVerify", value = random_password.origin_verify.result },
   ]
 
-  depends_on = [helm_release.lbc]
+  depends_on = [helm_release.lbc, aws_eks_access_policy_association.pipeline]
 }
 
 data "aws_lb" "envoy" {
