@@ -1,0 +1,35 @@
+variable "cluster_name" {
+  description = "Name of the new EKS cluster"
+  type        = string
+  default     = "sonic-k8s-tf"
+}
+
+variable "kubernetes_version" {
+  description = "Kubernetes version for the cluster"
+  type        = string
+  default     = "1.37"
+}
+
+variable "node_min_size" {
+  description = "Minimum number of nodes (0 allows scaling to zero)"
+  type        = number
+  default     = 0
+}
+
+variable "node_desired_size" {
+  description = "Number of nodes to run"
+  type        = number
+  default     = 2
+}
+
+variable "node_max_size" {
+  description = "Maximum number of nodes"
+  type        = number
+  default     = 3
+}
+
+variable "az_names" {
+  description = "Availability zones to use. Their default subnets must already carry the kubernetes.io/role/elb=1 tag."
+  type        = list(string)
+  default     = ["us-east-1c", "us-east-1d"]
+}
