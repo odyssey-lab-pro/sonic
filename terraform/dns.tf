@@ -8,8 +8,8 @@ resource "aws_route53_record" "apex" {
   type    = "A"
 
   alias {
-    name                   = "dualstack.${data.aws_lb.envoy.dns_name}"
-    zone_id                = data.aws_lb.envoy.zone_id
-    evaluate_target_health = true
+    name                   = aws_cloudfront_distribution.main.domain_name
+    zone_id                = aws_cloudfront_distribution.main.hosted_zone_id
+    evaluate_target_health = false
   }
 }

@@ -1,11 +1,5 @@
 {{- if .Values.ingress.enabled }}
 {{- $fullname := include "envoy.fullname" . }}
-{{- $restricted := list }}
-{{- range .Values.routes }}
-{{- if ne .name $.Values.defaultRoute }}
-{{- $restricted = append $restricted .name }}
-{{- end }}
-{{- end }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -16,46 +10,21 @@ metadata:
     {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
-    {{- if .Values.ingress.certificateArn }}
-    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
-    alb.ingress.kubernetes.io/certificate-arn: {{ .Values.ingress.certificateArn | quote }}
-    alb.ingress.kubernetes.io/ssl-redirect: "443"
-    {{- else }}
-    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
-    {{- end }}
-    alb.ingress.kubernetes.io/actions.deny-others: {{ dict "type" "fixed-response" "fixedResponseConfig" (dict "contentType" "text/plain" "statusCode" "403" "messageBody" "Forbidden") | toJson | quote }}
-    {{- if .Values.ingress.allowedCidr }}
-    alb.ingress.kubernetes.io/actions.allow-admin: {{ dict "type" "forward" "forwardConfig" (dict "targetGroups" (list (dict "serviceName" $fullname "servicePort" (toString .Values.service.port)))) | toJson | quote }}
-    alb.ingress.kubernetes.io/conditions.allow-admin: {{ list (dict "field" "source-ip" "sourceIPConfig" (dict "values" (list .Values.ingress.allowedCidr))) | toJson | quote }}
-    {{- end }}
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/certificate-arn: {{ required "ingress.certificateArn is required" .Values.ingress.certificateArn | quote }}
+    alb.ingress.kubernetes.io/security-group-prefix-lists: {{ required "ingress.cloudfrontPrefixList is required" .Values.ingress.cloudfrontPrefixList | quote }}
+    alb.ingress.kubernetes.io/actions.via-cloudfront: {{ dict "type" "forward" "forwardConfig" (dict "targetGroups" (list (dict "serviceName" $fullname "servicePort" (toString .Values.service.port)))) | toJson | quote }}
+    alb.ingress.kubernetes.io/conditions.via-cloudfront: {{ list (dict "field" "http-header" "httpHeaderConfig" (dict "httpHeaderName" "X-Origin-Verify" "values" (list (required "ingress.originVerify is required" .Values.ingress.originVerify)))) | toJson | quote }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   rules:
     - http:
         paths:
-          {{- range $restricted }}
-          {{- if $.Values.ingress.allowedCidr }}
-          - path: /{{ . }}
-            pathType: Prefix
-            backend:
-              service:
-                name: allow-admin
-                port:
-                  name: use-annotation
-          {{- end }}
-          - path: /{{ . }}
-            pathType: Prefix
-            backend:
-              service:
-                name: deny-others
-                port:
-                  name: use-annotation
-          {{- end }}
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: {{ $fullname }}
+                name: via-cloudfront
                 port:
-                  name: http
+                  name: use-annotation
 {{- end }}

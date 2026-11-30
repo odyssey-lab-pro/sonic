@@ -1,0 +1,29 @@
+var ALLOWED_IP = '${allowed_ip}';
+var RESTRICTED = ['dev', 'staging', 'preview'];
+
+function respond(status, description) {
+  return {
+    statusCode: status,
+    statusDescription: description,
+    headers: { 'content-type': { value: 'text/plain' } },
+    body: description
+  };
+}
+
+function handler(event) {
+  var request = event.request;
+  var uri = request.uri;
+
+  var odd = uri.indexOf('%') !== -1 || uri.indexOf('//') !== -1 || uri.indexOf('\\') !== -1 ||
+    uri.split('/').some(function (segment) { return segment === '.' || segment === '..'; });
+  if (odd) {
+    return respond(400, 'Bad Request');
+  }
+
+  var first = uri.split('/')[1];
+  if (RESTRICTED.indexOf(first) !== -1 && event.viewer.ip !== ALLOWED_IP) {
+    return respond(403, 'Forbidden');
+  }
+
+  return request;
+}
