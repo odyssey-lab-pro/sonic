@@ -44,3 +44,15 @@ variable "pipeline_role_names" {
     "AWSCodePipelineServiceRole-us-east-1-sonic-prod",
   ]
 }
+
+variable "restore_snapshot_identifier" {
+  description = "Snapshot to restore the database from when it is created. Leave empty otherwise."
+  type        = string
+  default     = null
+}
+
+variable "final_snapshot_suffix" {
+  description = "Suffix of the final snapshot taken on destroy. Apply a fresh value (for example a timestamp) right before destroying."
+  type        = string
+  default     = "manual"
+}
