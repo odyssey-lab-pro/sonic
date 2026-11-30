@@ -12,23 +12,44 @@
 | Branch | How it changes | Rules |
 | --- | --- | --- |
 | `scratch/*` | Your work | None |
-| `main` | Pull request from a `scratch/*` branch | 1 approval from the code owner (stale approvals are dismissed), Copilot review requested, `branch-policy` check, no force push or deletion |
+| `main` | Pull request from a `scratch/*` branch | 1 approval from the code owner (stale approvals are dismissed), Copilot review requested, `branch-policy` and `changeset` checks, no force push or deletion |
 | `staging` | Pull request from `main` | Anyone with Write access can merge, `branch-policy` check, no direct push, force push or deletion |
 | `preview` | Pull request from `staging` | Only admins can merge, `branch-policy` check, no direct push, force push or deletion |
 | `prod` | Pull request from `preview` | Only admins can merge, `branch-policy` check, no direct push, force push or deletion |
 
-The `branch-policy` check is a small GitHub Actions job (`.github/workflows/branch-policy.yml`) that fails when a pull request comes from the wrong branch. The rules themselves are in `.github/rulesets/`. The maintainer can merge their own pull request into `main` without an approval (`gh pr merge --admin`), but cannot skip the `branch-policy` check or push directly.
+The `branch-policy` check (`.github/workflows/branch-policy.yml`) fails when a pull request comes from the wrong branch. The `changeset` check (`.github/workflows/changeset.yml`) fails when a pull request into `main` adds no file in `.changeset/`, and passes for promotions. The rules themselves are in `.github/rulesets/`. The maintainer can merge their own pull request into `main` without an approval (`gh pr merge --admin`), but can't skip either check or push directly.
 
 ## Day to day
 
 ```bash
 git switch main && git pull
 git switch -c scratch/short-description
-# edit, test, commit
+# edit and test
+npx changeset                                  # or: npx changeset --empty
+git add -A && git commit -m "Short description of the change"
 git push -u origin scratch/short-description   # the pre-push hook runs the tests
 gh pr create --base main --fill
 # after approval
 gh pr merge --squash --delete-branch          # starts the sonic-dev pipeline
+```
+
+## Changesets and the changelog
+
+A changeset is a small file in `.changeset/` that says what changed and how big the change is:
+
+- **patch:** a fix, or a small change nobody has to adapt to;
+- **minor:** a new feature or a new piece of infrastructure;
+- **major:** a breaking change, for example a new URL scheme or a required new setting.
+
+Pending changesets pile up on `main`. When you want release notes, for example before promoting to prod, the maintainer turns them into a new `CHANGELOG.md` section:
+
+```bash
+git switch main && git pull && git switch -c scratch/release-notes
+npx changeset version        # writes CHANGELOG.md, bumps the version in package.json, deletes the used changesets
+npx changeset --empty        # this pull request needs a changeset too
+git add -A && git commit -m "Release notes"
+git push -u origin scratch/release-notes
+gh pr create --base main --fill
 ```
 
 ## Releasing

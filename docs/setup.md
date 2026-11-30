@@ -61,3 +61,5 @@ terraform init -backend=false && terraform validate
 - **The hook doesn't run:** check `git config core.hooksPath`. It should print `.githooks`.
 - **`npm ci` fails:** check that `.npmrc` points at `https://registry.npmjs.org/` and that you're on Node 22 or newer.
 - **Push rejected with "Changes must be made through a pull request":** push a branch and open a pull request instead (see [workflow.md](workflow.md)).
+- **The `changeset` check fails:** run `npx changeset` (or `npx changeset --empty`), commit the new file in `.changeset/` and push again.
+- **The `branch-policy` check fails:** pull requests into `main` must come from a `scratch/*` branch. Rename yours with `git branch -m scratch/<name>`, push it, and open a new pull request.

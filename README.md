@@ -28,6 +28,7 @@ deploy/helm/              one Helm chart per workload: sonic, envoy, logger, red
 dashboards/sonic.json     Grafana dashboard for the metrics
 terraform/                all AWS infrastructure (see terraform/README.md)
 docs/                     setup, architecture, workflow, decision records, runbooks
+.changeset/               one changeset per pull request, collected into CHANGELOG.md
 CONTRIBUTING.md, CLAUDE.md, CHANGELOG.md
 ```
 
@@ -94,7 +95,8 @@ Work on a `scratch/<short-description>` branch and open a pull request into `mai
 
 ```bash
 git switch main && git pull && git switch -c scratch/my-change
-# edit and commit
+# edit, then add a changeset (npx changeset --empty if no changelog entry is needed) and commit
+npx changeset
 git push -u origin scratch/my-change   # the pre-push hook runs the tests
 gh pr create --base main --fill
 gh pr merge --squash --delete-branch   # after approval; the push to main starts the sonic-dev pipeline

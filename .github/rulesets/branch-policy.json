@@ -15,7 +15,8 @@
       "parameters": {
         "strict_required_status_checks_policy": false,
         "required_status_checks": [
-          { "context": "branch-policy", "integration_id": 15368 }
+          { "context": "branch-policy", "integration_id": 15368 },
+          { "context": "changeset", "integration_id": 15368 }
         ]
       }
     }

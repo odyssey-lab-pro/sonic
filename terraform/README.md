@@ -112,3 +112,5 @@ CloudFront, the edge function, Scheduler and SNS cost about nothing at this traf
 - The metrics-collector chart (`deploy/helm/metrics-collector`) and the Pyroscope server are installed by hand and are not part of Terraform.
 - If your public IP changes, update `admin_cidr` in `terraform.tfvars` and run `terraform apply`.
 - An old load balancer from the previous cluster may still exist and cost money. Check the EC2 console.
+- After the repository moved to the `odyssey-lab-pro` organisation, the pipelines must be reconnected to GitHub ([runbook](../docs/runbooks/reconnect-github.md)). Until then they don't start on pushes.
+- Each promotion pull request creates a merge commit, so every environment builds its own image from the same code. Pinning the base image in the `Dockerfile` would keep those builds identical.

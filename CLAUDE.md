@@ -25,13 +25,15 @@ services/logger/           the log-sink service
 deploy/helm/               charts: sonic, envoy, logger, redis, metrics-collector
 terraform/                 main stack; bootstrap/ (state bucket); nightly/ (nightly destroy job)
 docs/                      setup, architecture, workflow, decisions, runbooks
-.github/                   Copilot review guidance, PR template, code owners, rulesets, branch-policy check
+.github/                   Copilot review guidance, PR template, code owners, rulesets, branch-policy and changeset checks
+.changeset/                one changeset per pull request, collected into CHANGELOG.md by `npx changeset version`
 ```
 
 ## Commands
 
 ```bash
 npm test                                    # unit tests, about a second, no AWS needed
+npx changeset                               # add the changeset every pull request into main needs (--empty if no entry)
 helm lint deploy/helm/sonic                 # plus helm template per environment (see docs/setup.md)
 cd terraform && terraform fmt -check -recursive && terraform init -backend=false && terraform validate
 aws eks update-kubeconfig --name sonic-k8s-tf --profile sonic --alias sonic-k8s-tf
@@ -43,6 +45,7 @@ aws eks update-kubeconfig --name sonic-k8s-tf --profile sonic --alias sonic-k8s-
 - Explain AWS and Terraform concepts in plain language before using them. Warn about cost. Use least-privilege IAM.
 - The maintainer runs AWS console steps, `terraform apply` and `destroy`, pushes and releases. Give the exact commands instead of running them, and give the git commands after every change.
 - Commit messages are short and say what changed. Never add AI attribution trailers.
+- Work on `scratch/*` branches. Every pull request into `main` needs a changeset in `.changeset/`. Use `npx changeset --empty` when the change needs no changelog entry. Don't edit `CHANGELOG.md` by hand; `npx changeset version` writes it.
 - Never put secrets, IP addresses, email addresses or new account IDs in files. Local values live in gitignored `*.tfvars`.
 - Use only public sources: the public npm registry and this repository's GitHub organisation.
 - Don't add services, modules or abstractions that weren't asked for.

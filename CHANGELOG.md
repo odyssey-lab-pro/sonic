@@ -1,22 +1,17 @@
 # Changelog
 
-What was built, in order.
+## History before changesets
 
-## 2026-11-26: the app and first deployments
+What was built before every change came with a changeset, newest first. Newer releases are added above this section by `npx changeset version`.
 
-- Fastify app with MySQL, credentials read from Secrets Manager.
-- Logging to stdout and CloudWatch, Prometheus `/metrics`, rate limiting with a trusted proxy setting.
-- Ran on Elastic Beanstalk with a Prometheus agent deploy hook.
-- Dockerfile, CodeBuild buildspec pushing images to ECR, first Grafana dashboard.
+### 2026-11-30: contributors
 
-## 2026-11-27: Kubernetes
+- The repository moved to the `odyssey-lab-pro` organisation.
+- Contributor guide, setup, architecture and workflow docs, decision records, runbooks and `CLAUDE.md`.
+- Branch policy: `scratch/*` into `main`, promotion pull requests only, and admin-only merges into `preview` and `prod`.
+- Changesets: every pull request into `main` needs one.
 
-- Helm chart for EKS, with the buildspec writing the image tag for Helm.
-- Envoy behind an ALB Ingress, routing by path to the four environments.
-- Optional remote logger with its own service, a Redis cache with `/cache-demo`, and a Prometheus agent writing to Amazon Managed Prometheus, with a larger dashboard.
-- Browser uploads to S3 with a presigned POST (JSON only, 500 KB, API key).
-
-## 2026-11-29: Terraform and the edge
+### 2026-11-29: Terraform and the edge
 
 - Optional Pyroscope profiling in dev, and HTTPS on the ALB with an ACM certificate.
 - Terraform:
@@ -31,14 +26,16 @@ What was built, in order.
 - READMEs, 44 unit tests and a pre-push hook.
 - Copilot review guidance and the first branch rules.
 
-## 2026-11-30: contributors
+### 2026-11-27: Kubernetes
 
-- The repository moved to the `odyssey-lab-pro` organisation.
-- Contributor guide, setup, architecture and workflow docs, decision records, runbooks, `CLAUDE.md`.
-- Branch policy: `scratch/*` into `main`, promotion pull requests only, admin-only merges into `preview` and `prod`.
+- Helm chart for EKS, with the buildspec writing the image tag for Helm.
+- Envoy behind an ALB Ingress, routing by path to the four environments.
+- Optional remote logger with its own service, a Redis cache with `/cache-demo`, and a Prometheus agent writing to Amazon Managed Prometheus, with a larger dashboard.
+- Browser uploads to S3 with a presigned POST (JSON only, 500 KB, API key).
 
-## Pending
+### 2026-11-26: the app and first deployments
 
-- Reconnect the pipelines to GitHub after the move. The old connection shows an error, and no pipeline has started on a push since the evening of 2026-11-29.
-- Nightly job: apply the 1:00 AM schedule, give its role cluster access, run the tests, then enable it.
-- Copilot code review needs a Copilot plan that includes it.
+- Fastify app with MySQL, credentials read from Secrets Manager.
+- Logging to stdout and CloudWatch, Prometheus `/metrics`, rate limiting with a trusted proxy setting.
+- Ran on Elastic Beanstalk with a Prometheus agent deploy hook.
+- Dockerfile, CodeBuild buildspec pushing images to ECR, first Grafana dashboard.
