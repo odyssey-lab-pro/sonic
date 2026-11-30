@@ -1,3 +1,5 @@
 env:
   DB_NAME: sonic_staging
   ENV_NAME: staging
+  LOGGER_SERVICE_URL: http://logger.staging.svc.cluster.local:3100/log
+  REDIS_URL: redis://redis.staging.svc.cluster.local:6379

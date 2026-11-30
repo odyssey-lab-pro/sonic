@@ -1,3 +1,5 @@
 env:
   DB_NAME: sonic_preview
   ENV_NAME: preview
+  LOGGER_SERVICE_URL: http://logger.preview.svc.cluster.local:3100/log
+  REDIS_URL: redis://redis.preview.svc.cluster.local:6379

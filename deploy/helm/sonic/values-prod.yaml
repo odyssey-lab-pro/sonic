@@ -1,3 +1,5 @@
 env:
   DB_NAME: sonic_prod
   ENV_NAME: prod
+  LOGGER_SERVICE_URL: http://logger.prod.svc.cluster.local:3100/log
+  REDIS_URL: redis://redis.prod.svc.cluster.local:6379

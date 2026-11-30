@@ -56,3 +56,15 @@ variable "final_snapshot_suffix" {
   type        = string
   default     = "manual"
 }
+
+variable "logger_redis_envs" {
+  description = "Environments that get their own logger and Redis. Remove one to turn it off."
+  type        = list(string)
+  default     = ["dev", "staging", "preview", "prod"]
+}
+
+variable "logger_image_tag" {
+  description = "Tag of the logger image in the learning/logger ECR repository"
+  type        = string
+  default     = "manual1"
+}
