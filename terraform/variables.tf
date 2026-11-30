@@ -33,3 +33,14 @@ variable "az_names" {
   type        = list(string)
   default     = ["us-east-1c", "us-east-1d"]
 }
+
+variable "pipeline_role_names" {
+  description = "CodePipeline service roles (read from the pipelines) that may deploy to the cluster"
+  type        = list(string)
+  default = [
+    "AWSCodePipelineServiceRole-us-east-1-sonic-dev",
+    "AWSCodePipelineServiceRole-us-east-1-sonic-staging-pipeline",
+    "AWSCodePipelineServiceRole-us-east-1-sonic-preview",
+    "AWSCodePipelineServiceRole-us-east-1-sonic-prod",
+  ]
+}
