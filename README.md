@@ -20,6 +20,7 @@ src/                      app code, one small file per concern (config, db, cach
 services/logger/          tiny log-collector service (separate image)
 test/                     unit tests (Node's built-in test runner, no extra dependencies)
 .githooks/pre-push        runs the tests before every push (enable it once, see Tests)
+.github/                  Copilot review guidance and the GitHub branch rulesets
 Dockerfile, buildspec.yml image build used by the CodePipeline pipelines
 deploy/helm/              one Helm chart per workload: sonic, envoy, logger, redis, metrics-collector
 dashboards/sonic.json     Grafana dashboard for the metrics
@@ -83,11 +84,26 @@ git config core.hooksPath .githooks
 
 The hook can be skipped with `git push --no-verify`, and it cannot stop force pushes. It is a safety net, not a lock.
 
+## Making changes
+
+Changes reach `main` only through a pull request, and GitHub Copilot reviews every pull request into `main` automatically. Its review is advice: it does not block merging, and no approval is required, so you can merge your own pull requests. Force pushes and deleting `main`, `staging`, `preview` or `prod` are blocked.
+
+```bash
+git switch -c my-change
+# edit and commit
+git push -u origin my-change          # the pre-push hook runs the tests
+gh pr create --base main --fill       # Copilot reviews within a few minutes
+gh pr merge --squash --delete-branch  # the push to main starts the sonic-dev pipeline
+git switch main && git pull
+```
+
+Review guidance for Copilot is in `.github/copilot-instructions.md`. The rules are in `.github/rulesets/` and can be recreated with `gh api --hostname github.com -X POST repos/<owner>/<repo>/rulesets --input .github/rulesets/main.json` (and the same for `release.json`). In an emergency, set a ruleset's enforcement to Disabled under Settings → Rules → Rulesets, then turn it back on.
+
 ## Deploying the app
 
-Each environment has a CodePipeline pipeline (`sonic-dev`, `sonic-staging-pipeline`, `sonic-preview`, `sonic-prod`). A pipeline pulls its branch, builds the image with CodeBuild, pushes it to ECR (tag is the first 7 characters of the commit), and deploys the `sonic` Helm chart to its namespace.
+Each environment has a CodePipeline pipeline (`sonic-dev`, `sonic-staging-pipeline`, `sonic-preview`, `sonic-prod`). A pipeline pulls its branch, builds the image with CodeBuild, pushes it to ECR (tag is the first 7 characters of the commit, so a commit already built is reused), and deploys the `sonic` Helm chart to its namespace. `sonic-dev` and `sonic-staging-pipeline` start automatically on a push to their branch. `sonic-preview` and `sonic-prod` are started by hand.
 
-Flow: `main` (dev) -> `staging` -> `preview` -> `prod`. To release:
+Flow: `main` (dev) -> `staging` -> `preview` -> `prod`. The release branches accept normal pushes, but not force pushes. To release:
 
 ```bash
 git checkout staging && git pull origin staging && git merge main && git push origin staging && \
