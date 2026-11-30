@@ -5,6 +5,7 @@
 ## Checklist
 
 - [ ] The branch is `scratch/<something>` (into `main`), or this is a promotion (`main` to `staging`, `staging` to `preview`, `preview` to `prod`)
+- [ ] A changeset is included (`npx changeset`, or `npx changeset --empty` when no changelog entry is needed). Promotions don't need one
 - [ ] `npm test` passes (the pre-push hook runs it)
 - [ ] New behaviour has a test in `test/`
 - [ ] No secrets, passwords, keys, IP addresses, email addresses or new account IDs in the diff
