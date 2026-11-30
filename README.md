@@ -18,6 +18,8 @@ A small Fastify (Node 22) app used to learn AWS hands-on: EKS, ECR, CodePipeline
 index.js                  app entry point
 src/                      app code, one small file per concern (config, db, cache, logger, uploads, ...)
 services/logger/          tiny log-collector service (separate image)
+test/                     unit tests (Node's built-in test runner, no extra dependencies)
+.githooks/pre-push        runs the tests before every push (enable it once, see Tests)
 Dockerfile, buildspec.yml image build used by the CodePipeline pipelines
 deploy/helm/              one Helm chart per workload: sonic, envoy, logger, redis, metrics-collector
 dashboards/sonic.json     Grafana dashboard for the metrics
@@ -62,6 +64,24 @@ DB_HOST=... DB_SECRET_ARN=... DB_NAME=... AWS_REGION=us-east-1 node index.js
 ```
 
 Without the database variables `/db` fails, but the other routes work. Local AWS access uses the `sonic` SSO profile (`aws sso login --profile sonic`).
+
+## Tests
+
+```bash
+npm test
+```
+
+Takes about a second and needs no AWS access or running services. It covers the config defaults and overrides, logger targets, routes, the cache (including a failing Redis), the database module (secret and pool handling, failure counting), uploads (API key, file name rules, signed policy limits), profiling (off by default, never crashes the app), the metrics endpoint, the CloudFront IP check function, and the logger service.
+
+Not covered: `index.js` startup, the log-streaming transport, and anything that needs a real MySQL or AWS account.
+
+Enable the pre-push hook once per clone, so the tests run before every push and a failing test cancels it:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The hook can be skipped with `git push --no-verify`, and it cannot stop force pushes. It is a safety net, not a lock.
 
 ## Deploying the app
 

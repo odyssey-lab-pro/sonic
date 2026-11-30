@@ -13,9 +13,13 @@ app.post('/log', async (req, reply) => {
   return reply.code(204).send();
 });
 
-app
-  .listen({ port: Number(process.env.PORT || 3100), host: process.env.HOST || '0.0.0.0' })
-  .catch((err) => {
-    console.error(err);
-    process.exit(1);
-  });
+module.exports = app;
+
+if (require.main === module) {
+  app
+    .listen({ port: Number(process.env.PORT || 3100), host: process.env.HOST || '0.0.0.0' })
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}
