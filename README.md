@@ -2,6 +2,8 @@
 
 A small Fastify (Node 22) app used to learn AWS hands-on: EKS, ECR, CodePipeline and CodeBuild, RDS, S3, CloudFront, Route 53, Terraform and observability. The goal is a repeatable build that can be torn down and rebuilt cheaply.
 
+New here? Start with [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/setup.md](docs/setup.md). All docs are listed in [docs/README.md](docs/README.md), and AI agents start from [CLAUDE.md](CLAUDE.md).
+
 ## What the app does
 
 | Route | Purpose |
@@ -20,10 +22,13 @@ src/                      app code, one small file per concern (config, db, cach
 services/logger/          tiny log-collector service (separate image)
 test/                     unit tests (Node's built-in test runner, no extra dependencies)
 .githooks/pre-push        runs the tests before every push (enable it once, see Tests)
+.github/                  Copilot review guidance, PR template, code owners, rulesets, branch-policy check
 Dockerfile, buildspec.yml image build used by the CodePipeline pipelines
 deploy/helm/              one Helm chart per workload: sonic, envoy, logger, redis, metrics-collector
 dashboards/sonic.json     Grafana dashboard for the metrics
 terraform/                all AWS infrastructure (see terraform/README.md)
+docs/                     setup, architecture, workflow, decision records, runbooks
+CONTRIBUTING.md, CLAUDE.md, CHANGELOG.md
 ```
 
 ## Environments and the public URL
@@ -83,19 +88,27 @@ git config core.hooksPath .githooks
 
 The hook can be skipped with `git push --no-verify`, and it cannot stop force pushes. It is a safety net, not a lock.
 
-## Deploying the app
+## Making changes
 
-Each environment has a CodePipeline pipeline (`sonic-dev`, `sonic-staging-pipeline`, `sonic-preview`, `sonic-prod`). A pipeline pulls its branch, builds the image with CodeBuild, pushes it to ECR (tag is the first 7 characters of the commit), and deploys the `sonic` Helm chart to its namespace.
-
-Flow: `main` (dev) -> `staging` -> `preview` -> `prod`. To release:
+Work on a `scratch/<short-description>` branch and open a pull request into `main`. The maintainer must approve it, and GitHub Copilot is asked to review it (advice only). Nobody can push directly to `main`, `staging`, `preview` or `prod`, force-push them or delete them.
 
 ```bash
-git checkout staging && git pull origin staging && git merge main && git push origin staging && \
-git checkout preview && git pull origin preview && git merge staging && git push origin preview && \
-git checkout prod && git pull origin prod && git merge preview && git push origin prod && git checkout main
+git switch main && git pull && git switch -c scratch/my-change
+# edit and commit
+git push -u origin scratch/my-change   # the pre-push hook runs the tests
+gh pr create --base main --fill
+gh pr merge --squash --delete-branch   # after approval; the push to main starts the sonic-dev pipeline
 ```
 
-The pipelines are created in the AWS console. Everything else is in Terraform.
+The full branch rules, the release steps and what each pipeline does are in [docs/workflow.md](docs/workflow.md). The rules live in `.github/rulesets/` and the `branch-policy` check in `.github/workflows/`. In an emergency, an admin can set a ruleset's enforcement to Disabled under Settings → Rules → Rulesets, then turn it back on.
+
+## Deploying the app
+
+Each environment has a CodePipeline pipeline (`sonic-dev`, `sonic-staging-pipeline`, `sonic-preview`, `sonic-prod`). A pipeline pulls its branch, builds the image with CodeBuild, pushes it to ECR (tagged with the first 7 characters of the commit), and deploys the `sonic` Helm chart to its namespace. `sonic-dev` and `sonic-staging-pipeline` start automatically on a push to their branch. `sonic-preview` and `sonic-prod` are started by hand.
+
+Flow: `main` (dev) -> `staging` -> `preview` -> `prod`, each step a promotion pull request. Only admins can merge into `preview` and `prod`. The commands are in [docs/workflow.md](docs/workflow.md#releasing).
+
+The pipelines and their GitHub connection are created in the AWS console. Everything else is in Terraform.
 
 ## Infrastructure
 

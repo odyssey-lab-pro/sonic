@@ -26,7 +26,7 @@ provider "aws" {
 data "aws_caller_identity" "current" {}
 
 data "aws_codestarconnections_connection" "github" {
-  name = "sonic-staging"
+  name = var.github_connection_name
 }
 
 data "aws_route53_zone" "main" {
