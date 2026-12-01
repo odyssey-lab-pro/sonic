@@ -56,7 +56,7 @@ The app sends its logs about once a second, so within a second or two terminal 3
   ```bash
   docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic sonic-logs --from-beginning --property print.key=true --property print.partition=true
   ```
-- **Stop Kafka.** Run `docker compose stop kafka` and call `/home`: the app still answers. The gateway gives up after 1.5 seconds and answers 503, and the app drops that batch, just as it does when the logger service is down. `docker compose start kafka` brings it back.
+- **Stop Kafka.** Run `docker compose stop kafka` and call `/home`: the app still answers. The gateway gives up after 1.5 seconds and answers 503, and the app drops that batch, just as it does when the logger service is down. `docker compose start kafka` brings it back. log-stats needs up to a minute to rejoin its group and resume, and Ctrl-C on it gives up after 5 seconds if Kafka doesn't answer.
 
 ## Good to know
 

@@ -12,8 +12,8 @@ use rdkafka::{
 use stats::{Snapshot, Stats};
 use std::{
     process,
-    sync::{Arc, Mutex},
-    time::{SystemTime, UNIX_EPOCH},
+    sync::{Arc, Mutex, mpsc},
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
 use tokio::signal::unix::{SignalKind, signal};
 
@@ -72,9 +72,17 @@ async fn main() {
         _ = shutdown_signal() => println!("shutting down"),
     }
 
-    match consumer.commit_consumer_state(CommitMode::Sync) {
-        Ok(()) | Err(KafkaError::ConsumerCommit(RDKafkaErrorCode::NoOffset)) => {}
-        Err(err) => eprintln!("commit on exit: {err}"),
+    let (done, finished) = mpsc::channel();
+    std::thread::spawn(move || {
+        match consumer.commit_consumer_state(CommitMode::Sync) {
+            Ok(()) | Err(KafkaError::ConsumerCommit(RDKafkaErrorCode::NoOffset)) => {}
+            Err(err) => eprintln!("commit on exit: {err}"),
+        }
+        drop(consumer);
+        let _ = done.send(());
+    });
+    if finished.recv_timeout(Duration::from_secs(5)).is_err() {
+        eprintln!("kafka did not answer within 5 s, exiting without a final commit");
     }
 }
 
