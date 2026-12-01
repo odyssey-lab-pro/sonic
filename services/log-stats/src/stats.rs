@@ -197,12 +197,15 @@ impl Stats {
 
 fn request_key(obj: &Map<String, Value>) -> Option<String> {
     let req_id = obj.get("reqId")?.as_str().filter(|id| !id.is_empty())?;
-    let hostname = obj.get("hostname").and_then(Value::as_str).unwrap_or("");
-    let pid = obj
-        .get("pid")
-        .and_then(Value::as_u64)
-        .map(|pid| pid.to_string())
-        .unwrap_or_default();
+    let hostname = match obj.get("hostname") {
+        None | Some(Value::Null) => "",
+        Some(Value::String(hostname)) => hostname,
+        Some(_) => return None,
+    };
+    let pid = match obj.get("pid") {
+        None | Some(Value::Null) => String::new(),
+        Some(pid) => pid.as_u64()?.to_string(),
+    };
     Some(format!("{hostname}:{pid}:{req_id}"))
 }
 
@@ -416,6 +419,42 @@ mod tests {
         assert_eq!(snap.unparsed, 0);
         assert_eq!(snap.unmatched, 0);
         assert!(snap.pages.is_empty());
+    }
+
+    #[test]
+    fn request_key_matches_the_gateway_rules() {
+        let cases: [(&str, Option<&str>); 15] = [
+            (
+                r#"{"hostname":"h","pid":7,"reqId":"req-1"}"#,
+                Some("h:7:req-1"),
+            ),
+            (r#"{"pid":7,"reqId":"req-1"}"#, Some(":7:req-1")),
+            (r#"{"hostname":"h","reqId":"req-1"}"#, Some("h::req-1")),
+            (
+                r#"{"hostname":"h","pid":null,"reqId":"req-1"}"#,
+                Some("h::req-1"),
+            ),
+            (
+                r#"{"hostname":null,"pid":7,"reqId":"req-1"}"#,
+                Some(":7:req-1"),
+            ),
+            (r#"{"hostname":"h","pid":7}"#, None),
+            (r#"{"hostname":"h","pid":7,"reqId":""}"#, None),
+            (r#"{"hostname":"h","pid":7,"reqId":5}"#, None),
+            (r#"{"hostname":"h","pid":"seven","reqId":"req-1"}"#, None),
+            (r#"{"hostname":"h","pid":"7","reqId":"req-1"}"#, None),
+            (r#"{"hostname":"h","pid":7.0,"reqId":"req-1"}"#, None),
+            (r#"{"hostname":"h","pid":-1,"reqId":"req-1"}"#, None),
+            (r#"{"hostname":5,"pid":7,"reqId":"req-1"}"#, None),
+            (r#"{"hostname":"h","pid":7,"REQID":"req-1"}"#, None),
+            (r#"{}"#, None),
+        ];
+        for (line, want) in cases {
+            let Value::Object(obj) = serde_json::from_str::<Value>(line).unwrap() else {
+                panic!("not an object: {line}");
+            };
+            assert_eq!(request_key(&obj).as_deref(), want, "{line}");
+        }
     }
 
     #[test]

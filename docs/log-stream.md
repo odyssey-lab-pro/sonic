@@ -26,7 +26,7 @@ Four terminals, each from the repository root:
 docker compose up -d                                          # 1. Kafka, then creates the sonic-logs topic
 (cd services/log-gateway && go run .)                         # 2. the gateway
 (cd services/log-stats && cargo run)                          # 3. the stats service
-LOGGER_SERVICE_URL=http://localhost:3100/log node index.js    # 4. the app
+HOST=127.0.0.1 LOGGER_SERVICE_URL=http://localhost:3100/log node index.js    # 4. the app
 ```
 
 Then call a few pages and read the counts:
@@ -64,7 +64,7 @@ The app sends its logs about once a second, so within a second or two terminal 3
 - When a replay or a restart separates a request's two lines, the completion is counted as `unmatched`.
 - At most 100 pages are tracked. After that, new paths are counted under `(other)`, so random URLs can't fill the memory.
 - Kafka keeps records for 7 days. They survive `docker compose down`, and `docker compose down -v` deletes them.
-- Everything listens on 127.0.0.1 only: the app on 3000, the gateway on 3100 (the logger service's port), log-stats on 3200 and Kafka on 9092.
+- Everything listens on 127.0.0.1 only: the app on 3000 (because of `HOST=127.0.0.1`; without it the app listens on all interfaces), the gateway on 3100 (the logger service's port), log-stats on 3200 and Kafka on 9092.
 - Settings: the gateway reads `HOST`, `PORT`, `KAFKA_BROKERS` and `KAFKA_TOPIC`. log-stats reads the same, plus `KAFKA_GROUP` (default `log-stats`) and `SLOW_MS` (default 500).
 
 ## Tests

@@ -260,6 +260,13 @@ func TestRecordKey(t *testing.T) {
 		{"no reqId", `{"hostname":"h","pid":7}`, ""},
 		{"empty reqId", `{"hostname":"h","pid":7,"reqId":""}`, ""},
 		{"pid is not a number", `{"hostname":"h","pid":"seven","reqId":"req-1"}`, ""},
+		{"pid is a numeric string", `{"hostname":"h","pid":"7","reqId":"req-1"}`, ""},
+		{"pid has a fraction", `{"hostname":"h","pid":7.0,"reqId":"req-1"}`, ""},
+		{"pid is negative", `{"hostname":"h","pid":-1,"reqId":"req-1"}`, ""},
+		{"pid is null", `{"hostname":"h","pid":null,"reqId":"req-1"}`, "h::req-1"},
+		{"hostname is a number", `{"hostname":5,"pid":7,"reqId":"req-1"}`, ""},
+		{"hostname is null", `{"hostname":null,"pid":7,"reqId":"req-1"}`, ":7:req-1"},
+		{"key names are case sensitive", `{"hostname":"h","pid":7,"REQID":"req-1"}`, ""},
 		{"reqId is a number", `{"hostname":"h","pid":7,"reqId":5}`, ""},
 		{"invalid JSON", `{"hostname"`, ""},
 	}

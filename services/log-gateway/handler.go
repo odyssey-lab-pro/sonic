@@ -8,6 +8,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/twmb/franz-go/pkg/kgo"
@@ -109,13 +110,31 @@ func isObject(entry json.RawMessage) bool {
 }
 
 func recordKey(line []byte) []byte {
-	var fields struct {
-		Hostname string      `json:"hostname"`
-		Pid      json.Number `json:"pid"`
-		ReqID    string      `json:"reqId"`
-	}
-	if err := json.Unmarshal(line, &fields); err != nil || fields.ReqID == "" {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(line, &fields); err != nil {
 		return nil
 	}
-	return []byte(fields.Hostname + ":" + fields.Pid.String() + ":" + fields.ReqID)
+	var reqID string
+	if err := json.Unmarshal(fields["reqId"], &reqID); err != nil || reqID == "" {
+		return nil
+	}
+	var hostname string
+	if raw := fields["hostname"]; !isNull(raw) {
+		if err := json.Unmarshal(raw, &hostname); err != nil {
+			return nil
+		}
+	}
+	var pid string
+	if raw := fields["pid"]; !isNull(raw) {
+		n, err := strconv.ParseUint(string(raw), 10, 64)
+		if err != nil {
+			return nil
+		}
+		pid = strconv.FormatUint(n, 10)
+	}
+	return []byte(hostname + ":" + pid + ":" + reqID)
+}
+
+func isNull(raw json.RawMessage) bool {
+	return len(raw) == 0 || string(raw) == "null"
 }
