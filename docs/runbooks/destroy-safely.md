@@ -29,5 +29,18 @@ aws eks list-clusters --profile sonic
 
 - **"Snapshot already exists":** step 3 was skipped. Run it, then destroy again.
 - **"Error acquiring the state lock":** another run is active. Wait. Only if you're sure nothing is running, use `terraform force-unlock <id>`.
-- **The destroy stops part-way:** run `terraform destroy` again.
-- **A load balancer is left behind:** delete it in the EC2 console (it is tagged `elbv2.k8s.aws/cluster=sonic-k8s-tf`).
+- **The destroy stops part-way:** run `terraform destroy` again. Run it from a machine whose role is cluster admin, since the nightly job's access may already be gone.
+- **A Helm uninstall fails with "secrets ... is forbidden":** the cluster access entry was removed before the releases. Finish the destroy locally.
+- **The `edge` namespace hangs in `Terminating`:** the load balancer controller is already gone, so nothing clears its finalizers. Remove them, and the namespace disappears at once:
+  ```bash
+  kubectl --context sonic-k8s-tf -n edge patch ingress envoy --type=merge -p '{"metadata":{"finalizers":[]}}'
+  kubectl --context sonic-k8s-tf -n edge get targetgroupbindings.elbv2.k8s.aws -o name \
+    | xargs -I{} kubectl --context sonic-k8s-tf -n edge patch {} --type=merge -p '{"metadata":{"finalizers":[]}}'
+  ```
+  Then run `terraform destroy` again.
+- **A load balancer or target group is left behind:** the controller never got to clean it up. Check the tags (`elbv2.k8s.aws/cluster=sonic-k8s-tf`), then delete it:
+  ```bash
+  ARN=$(aws elbv2 describe-load-balancers --profile sonic --query 'LoadBalancers[?starts_with(LoadBalancerName,`k8s-edge-envoy`)].LoadBalancerArn' --output text)
+  aws elbv2 delete-load-balancer --load-balancer-arn "$ARN" --profile sonic
+  ```
+  Delete its target groups a few seconds later, once the listener is gone.

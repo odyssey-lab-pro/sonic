@@ -17,5 +17,6 @@ resource "helm_release" "lbc" {
     aws_eks_node_group.this,
     aws_eks_addon.coredns,
     aws_eks_pod_identity_association.lbc,
+    aws_eks_access_policy_association.pipeline,
   ]
 }

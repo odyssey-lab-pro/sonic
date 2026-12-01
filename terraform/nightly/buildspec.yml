@@ -46,7 +46,7 @@ phases:
         terraform version
 
         mkdir -p ~/.aws
-        printf '[profile sonic]\ncredential_source = EcsContainer\nregion = us-east-1\n' > ~/.aws/config
+        printf '[profile sonic]\nregion = us-east-1\n' > ~/.aws/config
 
         cd "${CODEBUILD_SRC_DIR}/terraform"
         terraform init -input=false
