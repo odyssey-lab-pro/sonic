@@ -39,3 +39,4 @@ Sonic is a small Fastify app on EKS. Workloads are Helm charts in `deploy/helm/`
 
 - Optional features (remote logger, Redis cache, profiling, uploads) must fail open and stay off when their environment variable is unset.
 - New behaviour needs a test in `test/` (Node's built-in test runner, no new dependencies).
+- The local log stream services, `services/log-gateway` (Go) and `services/log-stats` (Rust), keep their tests next to their code (`go test ./...`, `cargo test`). They run only on a laptop, with Kafka from `compose.yaml`, and have no Helm chart or Terraform.

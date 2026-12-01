@@ -22,6 +22,8 @@ Environments `dev`, `staging`, `preview` and `prod` are namespaces in one EKS cl
 ```
 src/ index.js test/        the app and its unit tests (node:test, no extra dependencies)
 services/logger/           the log-sink service
+services/log-gateway/      local log stream: Go producer to Kafka (compose.yaml), see docs/log-stream.md
+services/log-stats/        local log stream: Rust consumer that serves per-page counts
 deploy/helm/               charts: sonic, envoy, logger, redis, metrics-collector
 terraform/                 main stack; bootstrap/ (state bucket); nightly/ (nightly destroy job)
 docs/                      setup, architecture, workflow, decisions, runbooks
@@ -33,6 +35,8 @@ docs/                      setup, architecture, workflow, decisions, runbooks
 
 ```bash
 npm test                                    # unit tests, about a second, no AWS needed
+(cd services/log-gateway && go test ./...)  # Go tests for the log stream, no Kafka needed
+(cd services/log-stats && cargo test)       # Rust tests for the log stream, no Kafka needed
 npx changeset                               # add the changeset every pull request into main needs (--empty if no entry)
 helm lint deploy/helm/sonic                 # plus helm template per environment (see docs/setup.md)
 cd terraform && terraform fmt -check -recursive && terraform init -backend=false && terraform validate
@@ -47,7 +51,7 @@ aws eks update-kubeconfig --name sonic-k8s-tf --profile sonic --alias sonic-k8s-
 - Commit messages are short and say what changed. Never add AI attribution trailers.
 - Work on `scratch/*` branches. Every pull request into `main` needs a changeset in `.changeset/`. Use `npx changeset --empty` when the change needs no changelog entry. Don't edit `CHANGELOG.md` by hand; `npx changeset version` writes it.
 - Never put secrets, IP addresses, email addresses or new account IDs in files. Local values live in gitignored `*.tfvars`.
-- Use only public sources: the public npm registry and this repository's GitHub organisation.
+- Use only public sources: the public npm registry, proxy.golang.org, crates.io, official Docker Hub images and this repository's GitHub organisation.
 - Don't add services, modules or abstractions that weren't asked for.
 
 ## Gotchas
