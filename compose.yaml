@@ -26,11 +26,11 @@ services:
     volumes:
       - kafka-data:/var/lib/kafka/data
     healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9092"]
       interval: 5s
-      timeout: 10s
-      retries: 20
-      start_period: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
 
   kafka-init:
     image: apache/kafka:4.4.0

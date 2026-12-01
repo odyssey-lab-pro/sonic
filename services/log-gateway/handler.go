@@ -69,7 +69,14 @@ func newHandler(p producer, topic string, timeout time.Duration, logf func(strin
 
 		ctx, cancel := context.WithTimeout(r.Context(), timeout)
 		defer cancel()
-		if err := p.ProduceSync(ctx, records...).FirstErr(); err != nil {
+		produced := make(chan error, 1)
+		go func() { produced <- p.ProduceSync(ctx, records...).FirstErr() }()
+		select {
+		case err = <-produced:
+		case <-ctx.Done():
+			err = ctx.Err()
+		}
+		if err != nil {
 			logf("produce to %s failed: %v", topic, err)
 			http.Error(w, "kafka unavailable", http.StatusServiceUnavailable)
 			return

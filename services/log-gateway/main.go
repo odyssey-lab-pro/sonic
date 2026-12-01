@@ -48,7 +48,7 @@ func loadConfig(getenv func(string) string) config {
 func main() {
 	cfg := loadConfig(os.Getenv)
 
-	client, err := kgo.NewClient(kgo.SeedBrokers(cfg.brokers...))
+	client, err := kgo.NewClient(kgo.SeedBrokers(cfg.brokers...), kgo.RecordDeliveryTimeout(10*time.Second))
 	if err != nil {
 		log.Fatalf("kafka client: %v", err)
 	}

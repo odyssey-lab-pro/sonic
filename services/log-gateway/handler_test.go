@@ -210,6 +210,34 @@ func TestSlowProducerTimesOut(t *testing.T) {
 	}
 }
 
+type stuckProducer struct{ release chan struct{} }
+
+func (s *stuckProducer) ProduceSync(ctx context.Context, rs ...*kgo.Record) kgo.ProduceResults {
+	<-s.release
+	return make(kgo.ProduceResults, len(rs))
+}
+
+func TestProducerThatIgnoresDeadlineStillGives503(t *testing.T) {
+	p := &stuckProducer{release: make(chan struct{})}
+	t.Cleanup(func() { close(p.release) })
+	h, logged := newTestHandler(p, 50*time.Millisecond)
+
+	done := make(chan *httptest.ResponseRecorder, 1)
+	go func() { done <- send(h, http.MethodPost, "/log", "application/json", `{"msg":"hi"}`) }()
+
+	select {
+	case rec := <-done:
+		if rec.Code != http.StatusServiceUnavailable {
+			t.Fatalf("status = %d, want 503", rec.Code)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("no answer within 1s while the producer ignored the deadline")
+	}
+	if len(*logged) != 1 {
+		t.Fatalf("logged = %q, want one line", *logged)
+	}
+}
+
 func TestHealthz(t *testing.T) {
 	h, _ := newTestHandler(&fakeProducer{}, time.Second)
 
